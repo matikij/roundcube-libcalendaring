@@ -446,6 +446,10 @@ class libcalendaring_vcalendar implements Iterator
                     $event['free_busy'] = strval($prop) == 'TRANSPARENT' ? 'free' : 'busy';
                     break;
 
+                case 'CLASS':
+                    $event['sensitivity'] = strtolower($value);
+                    break;
+
                 case 'STATUS':
                     if ($value == 'TENTATIVE') {
                         $event['free_busy'] = 'tentative';
@@ -1191,6 +1195,10 @@ class libcalendaring_vcalendar implements Iterator
             if (stripos($this->agent, 'outlook') !== false) {
                 $ve->add('X-MICROSOFT-CDO-BUSYSTATUS', $event['free_busy'] == 'outofoffice' ? 'OOF' : strtoupper($event['free_busy']));
             }
+        }
+
+        if (!empty($event['sensitivity']) && $event['sensitivity'] != 'public') {
+            $ve->add('CLASS', strtoupper($event['sensitivity']));
         }
 
         if (!empty($event['priority'])) {
